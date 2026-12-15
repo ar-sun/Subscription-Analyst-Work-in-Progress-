@@ -17,8 +17,9 @@ An object-oriented Python tool designed to analyze subscribed emails in an inbox
 ## Future Plans
 ### Short-Term Improvements
 - [ ] Make sure that subscription prices are non-negative values that can include floats or integers
-- [ ] Add duplicate-entry protection for `Inbox.add_email()` so the same `Email` object cannot be added twice
-- [ ] Build the subscription evaluation method to recommend cancelling, maintaining, or adding subscriptions based on current read rates
+- [x] Add duplicate-entry protection for `Inbox.add_email()` so the same `Email` object cannot be added twice
+- [x] Build the subscription evaluation method to recommend cancelling or maintaining a subscription based on current read rates
+- [x] Filter and return list of emails by subscription name
 
 ### Future Features
 - [ ] Factor in daily reading capacity and inbox fullness capacity into subscription management
