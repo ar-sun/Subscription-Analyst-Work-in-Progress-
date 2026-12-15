@@ -138,6 +138,11 @@ class Inbox:
                 f'(list of unread = {self.unread}) \n' + \
                 f'(list of important = {self.important}) \n'
 
+    def total_emails(self) -> int:
+        """ Gives total number of emails from read & unread"""
+        total = len(self.read) + len(self.unread)
+        return total
+
     def percentage_read(self) -> float:
         """Returns percentage of the Emails in the Inbox that have been read"""
         if len(self.read) + len(self.unread) == 0:
@@ -145,6 +150,19 @@ class Inbox:
         else:
             total = len(self.read) + len(self.unread)
             return len(self.read)/total
+
+    def check_existing_email(self, email: Email) -> bool:
+        """ Checks if an email is already in the Inbox
+            Prevents duplicates from being added to the Inbox
+
+            Arguments:
+                email: the Email to potentially add to the inbox
+        """
+        duplicate = False
+        if email in self.read or email in self.unread:
+            duplicate = True
+
+        return duplicate
 
     def add_email(self, email: Email) -> None:
         """ Adds and sorts an Email into the corresponding lists
@@ -154,14 +172,52 @@ class Inbox:
             Arguments:
                 email: the Email to add to the Inbox
         """
+        if not self.check_existing_email(email):
+            if email.read == True:
+                self.read.append(email)
+            else:
+                self.unread.append(email)
 
-        if email.read == True:
-            self.read.append(email)
+            if email.important == True:
+                self.important.append(email)
+
+    def subscription_emails(self, subscription: str) -> list[Email]:
+        """ Takes in the name of a subscription and returns a list of Emails from that subscription
+
+            Arguments:
+                subscription: name of the company/newsletter Inbox is filtering emails from
+        """
+
+        total_emails = []
+        for email in self.read:
+            if email.subscription is not None and email.subscription.company == subscription:
+                total_emails.append(email)
+        for email in self.unread:
+            if email.subscription is not None and email.subscription.company == subscription:
+                total_emails.append(email)
+
+        return total_emails
+
+    def keep_subscription(self, subscription: str) -> bool:
+        """ Advises whether to cancel or maintain a subscription based on whether current read rates
+                for emails from that subscription is 50% or over
+
+            Returns True to advise to keep a Subscription, False to cancel a subscription
+
+            Arguments:
+                subscription: name of the company/newsletter Inbox is filtering emails from
+        """
+        subscription_emails = self.subscription_emails(subscription)
+        read = 0
+
+        for email in subscription_emails:
+            if email.read == True:
+                read += 1
+
+        if read/len(subscription_emails) < .5:
+            return False
         else:
-            self.unread.append(email)
-
-        if email.important == True:
-            self.important.append(email)
+            return True
 
 """ EXAMPLE / MAIN FRAME """
 
@@ -181,4 +237,5 @@ if __name__ == "__main__":
     inbox.add_email(email1)
     inbox.add_email(email2)
 
+    print(f"Advise to keep susbcription? {inbox.keep_subscription("Tech Weekly")}")
     print(f"Percentage read: {inbox.percentage_read():.0%}")
